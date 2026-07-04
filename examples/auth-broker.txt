@@ -1,0 +1,52 @@
+$ mqttprobe -host 127.0.0.1 -port 1883 -user probeuser -pass Str0ngPass123 -duration 5s
+
+mqttprobe report for 127.0.0.1:1883 (plaintext)
+============================================================
+Findings: 2 MEDIUM, 3 LOW, 3 INFO
+
+[MEDIUM] Plaintext MQTT in use
+         The successful connection used plain TCP with no TLS. Credentials and
+         message payloads travel unencrypted and can be read or modified by
+         anyone on the path.
+         evidence: connected to 127.0.0.1:1883 without TLS
+
+[MEDIUM] Application data exposed to wildcard subscription
+         Subscribing to the # wildcard exposed live application traffic to a
+         subscriber. Any client that can subscribe can read all published data.
+         evidence: 1 message across 1 topic observed in a 5s window
+
+[LOW   ] Plaintext MQTT port open
+         The standard cleartext MQTT port is accepting connections. Prefer TLS on
+         8883 and firewall the plaintext port if it is not needed.
+         evidence: TCP connect succeeded on port 1883
+
+[LOW   ] Retained messages present
+         Retained messages are stored by the broker and delivered immediately to
+         any new subscriber, so they expose data long after it was published.
+         evidence: 1 retained message observed
+
+[LOW   ] $SYS diagnostic topics readable
+         The broker exposed $SYS diagnostic topics (client counts, uptime,
+         version, byte counters). These aid reconnaissance.
+         evidence: 55 $SYS topics observed
+
+[INFO  ] Anonymous access denied
+         The broker rejected a credential-less connection, so authentication is
+         enforced.
+         evidence: not Authorized
+
+[INFO  ] Supplied credentials accepted
+         The broker accepted the provided username and password.
+         evidence: authenticated as "probeuser"
+
+[INFO  ] Broker version disclosed
+         The broker publishes its version on a readable diagnostic topic, which
+         helps an attacker match known CVEs.
+         evidence: mosquitto version 2.1.2
+
+Sample of observed topics (1 shown):
+  - factory/line1/temperature
+
+
+$ echo $?
+0

@@ -1,0 +1,14 @@
+# Binaries
+/mqttprobe
+*.exe
+*.test
+*.out
+
+# Go build/test artifacts
+/dist/
+coverage.out
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store

@@ -1,0 +1,52 @@
+$ mqttprobe -host 127.0.0.1 -port 1883 -duration 5s
+
+mqttprobe report for 127.0.0.1:1883 (plaintext)
+============================================================
+Findings: 2 HIGH, 3 MEDIUM, 1 LOW, 1 INFO
+
+[HIGH  ] Anonymous access allowed
+         The broker accepted a connection with no username or password. Anyone
+         who can reach it can publish and subscribe.
+         evidence: CONNACK accepted a credential-less connection
+
+[HIGH  ] Application data exposed to wildcard subscription
+         Subscribing to the # wildcard exposed live application traffic to an
+         unauthenticated subscriber. Any client that can subscribe can read all
+         published data.
+         evidence: 3 messages across 3 topics observed in a 5s window
+
+[MEDIUM] Plaintext MQTT in use
+         The successful connection used plain TCP with no TLS. Credentials and
+         message payloads travel unencrypted and can be read or modified by
+         anyone on the path.
+         evidence: connected to 127.0.0.1:1883 without TLS
+
+[MEDIUM] Retained messages present
+         Retained messages are stored by the broker and delivered immediately to
+         any new subscriber, so they expose data long after it was published.
+         evidence: 3 retained messages observed
+
+[MEDIUM] $SYS diagnostic topics readable
+         The broker exposed $SYS diagnostic topics to an unauthenticated client
+         (client counts, uptime, version, byte counters). These leak internal
+         state to anyone.
+         evidence: 55 $SYS topics observed
+
+[LOW   ] Plaintext MQTT port open
+         The standard cleartext MQTT port is accepting connections. Prefer TLS on
+         8883 and firewall the plaintext port if it is not needed.
+         evidence: TCP connect succeeded on port 1883
+
+[INFO  ] Broker version disclosed
+         The broker publishes its version on a readable diagnostic topic, which
+         helps an attacker match known CVEs.
+         evidence: mosquitto version 2.1.2
+
+Sample of observed topics (3 shown):
+  - factory/line1/temperature
+  - factory/line1/status
+  - building/hvac/setpoint
+
+
+$ echo $?
+1
